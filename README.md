@@ -1,7 +1,7 @@
-# UrbanFix – Crowdsourcing Platform for Local Issue Reporting
+# Unicivic - A Unified Civic Issue Reporting and Management platform
 
 ## 📌 Project Overview
-UrbanFix is a web-based crowdsourcing platform designed to help citizens report local community issues such as potholes, broken streetlights, and illegal waste dumping. The platform enables users to track the progress of reported issues, promoting transparency, accountability, and active civic participation.
+Unicivic is a web-based crowdsourcing platform designed to help citizens report local community issues such as potholes, broken streetlights, and illegal waste dumping. The platform enables users to track the progress of reported issues, promoting transparency, accountability, and active civic participation.
 
 ## 🎯 Objective
 To develop a centralized system that bridges the communication gap between citizens and local authorities by providing an efficient and transparent issue-reporting and tracking mechanism.
@@ -24,9 +24,3 @@ To develop a centralized system that bridges the communication gap between citiz
 - Improved communication between citizens and authorities
 - Faster identification and resolution of local issues
 - Increased citizen involvement in community development
-
-## 👩‍💻 Team Members
-- Minna Saifi  
-- Jesni M  
-- Aliya N  
-- Ijas Muhammed
