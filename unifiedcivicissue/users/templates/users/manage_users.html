@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Users - UrbanFix{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="text-center text-primary fw-bold">👥 Manage Users</h2>
+    <p class="text-center text-muted">View and manage registered users.</p>
+
+    <div class="table-responsive mt-4">
+        <table class="table table-hover shadow-sm text-center">
+            <thead class="table-primary">
+                <tr>
+                    <th>👤 Username</th>
+                    <th>📧 Email</th>
+                    <th>📞 Phone</th>
+                    <th>⚙️ Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td><strong>{{ user.username }}</strong></td>
+                    <td>{{ user.email }}</td>
+                    <td>{{ user.phone }}</td>
+                    <td>
+                        <a href="{% url 'admin:users_customuser_change' user.id %}" class="btn btn-outline-warning btn-sm">
+                            ✏️ Edit
+                        </a>
+                        <a href="{% url 'admin:users_customuser_delete' user.id %}" class="btn btn-outline-danger btn-sm">
+                            🗑️ Delete
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center text-muted">No users found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    .table {
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .table thead {
+        background: linear-gradient(135deg, #007bff, #6610f2);
+        color: white;
+    }
+
+    .table tbody tr:hover {
+        background: rgba(0, 123, 255, 0.1);
+    }
+
+    .btn {
+        transition: transform 0.2s ease-in-out;
+    }
+
+    .btn:hover {
+        transform: scale(1.05);
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - UrbanFix Crowd{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="dashboard-header text-center">
+        <h1 class="fw-bold">🚀 Welcome to Your Dashboard, {{ user.username }}!</h1>
+        <p class="lead">Manage and track reported issues efficiently.</p>
+    </div>
+
+    <!-- Dashboard Cards -->
+    <div class="row mt-4">
+        <div class="col-md-4">
+            <div class="card shadow-lg dashboard-card">
+                <div class="card-body text-center">
+                    <h5 class="card-title">📍 Total Reports</h5>
+                    <p class="card-text display-6 fw-bold counter" data-target="45">0</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-lg dashboard-card">
+                <div class="card-body text-center">
+                    <h5 class="card-title">✅ Resolved Issues</h5>
+                    <p class="card-text display-6 fw-bold counter" data-target="30">0</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-lg dashboard-card">
+                <div class="card-body text-center">
+                    <h5 class="card-title">⚠️ Pending Issues</h5>
+                    <p class="card-text display-6 fw-bold counter" data-target="15">0</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CSS Styling -->
+<style>
+    /* Dashboard Header */
+    .dashboard-header h1 {
+        font-size: 2.5rem;
+        color: #581845;
+        text-shadow: 2px 2px 10px rgba(88, 24, 69, 0.3);
+        animation: fadeInUp 1s ease-in-out;
+    }
+    
+    /* Dashboard Cards */
+    .dashboard-card {
+        border-radius: 15px;
+        background: linear-gradient(135deg, #FFC371, #FF5F6D);
+        color: white;
+        transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+        animation: fadeIn 0.8s ease-in-out;
+    }
+
+    .dashboard-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Title & Text Styling */
+    .card-title {
+        font-size: 1.4rem;
+        font-weight: bold;
+        letter-spacing: 1px;
+    }
+
+    .card-text {
+        font-size: 2rem;
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+        from { opacity: 0; transform: scale(0.9); }
+        to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+<!-- JavaScript for Counter Animation -->
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const counters = document.querySelectorAll('.counter');
+        counters.forEach(counter => {
+            counter.innerText = '0';
+            const updateCounter = () => {
+                const target = +counter.getAttribute('data-target');
+                const count = +counter.innerText;
+                const increment = target / 50;
+
+                if (count < target) {
+                    counter.innerText = Math.ceil(count + increment);
+                    setTimeout(updateCounter, 30);
+                } else {
+                    counter.innerText = target;
+                }
+            };
+            updateCounter();
+        });
+    });
+</script>
+{% endblock %}

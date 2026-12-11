@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+
+{% block title %}Report an Issue - UniCivic{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="card shadow-lg p-4">
+        <h2 class="text-center text-primary">📍 Report an Issue</h2>
+
+        <!-- Success Messages -->
+        {% if messages %}
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                {% for message in messages %}
+                    {{ message }}
+                {% endfor %}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data" action="{% url 'reports:report_issue' %}" class="needs-validation">
+            {% csrf_token %}
+
+            <!-- Display Form Errors -->
+            {% if form.errors %}
+                <div class="alert alert-danger">
+                    <strong>⚠️ Oops! Please fix the errors:</strong>
+                    <ul>
+                        {% for field in form %}
+                            {% for error in field.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            <!-- Issue Description -->
+            <div class="mb-3">
+                <label for="description"><i class="fas fa-edit"></i> Issue Description</label>
+                <textarea id="description" name="description" class="form-control rounded-pill p-3" rows="3" placeholder="Describe the issue..." required></textarea>
+            </div>
+
+            <!-- Category -->
+            <div class="mb-3">
+                <label for="category"><i class="fas fa-folder"></i> Category</label>
+                <select id="category" name="category" class="form-select rounded-pill p-2" required>
+                    <option value="">Select Category</option>
+                    <option value="road">🚧 Road Damage</option>
+                    <option value="garbage">🗑 Garbage Dumping</option>
+                    <option value="water">💧 Water Leakage</option>
+                    <option value="electricity">⚡ Electricity Issue</option>
+                    <option value="other">❓ Other</option>
+                </select>
+            </div>
+
+            <!-- Image Upload -->
+            <div class="mb-3">
+                <label for="image"><i class="fas fa-image"></i> Upload Image</label>
+                <input type="file" id="image" name="image" class="form-control rounded-pill p-2" accept="image/*" required>
+            </div>
+
+            <!-- Location Input Field -->
+            <div class="mb-3">
+                <label for="location"><i class="fas fa-map-marker-alt"></i> Enter Location</label>
+                <div class="input-group">
+                    <input type="text" id="location" name="location" class="form-control rounded-pill p-2" placeholder="Type a location">
+                    <button type="button" id="search-btn" class="btn btn-primary rounded-pill px-3">🔍 Find</button>
+                </div>
+            </div>
+
+            <!-- Collapsible Map -->
+            <button class="btn btn-secondary w-100 rounded-pill mb-3" type="button" data-bs-toggle="collapse" data-bs-target="#mapContainer">
+                🌍 Toggle Map
+            </button>
+            <div id="mapContainer" class="collapse">
+                <div id="map" style="width: 100%; height: 500px; border-radius: 10px;"></div>
+            </div>
+
+            <!-- Use My Location Floating Button -->
+            <button type="button" id="current-location-btn" class="btn btn-success rounded-pill w-100 my-3">
+                📍 Use My Location
+            </button>
+
+            <!-- Hidden Fields for Latitude & Longitude -->
+            <input type="hidden" id="latitude" name="latitude">
+            <input type="hidden" id="longitude" name="longitude">
+
+            <!-- Submit Button -->
+            <button type="submit" id="submit-btn" class="btn btn-success w-100 rounded-pill mt-3" disabled>
+                🚀 Submit Report
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<!-- Bootstrap for Collapse -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var map = L.map('map', {zoomControl: false}).setView([20.5937, 78.9629], 5); // Default India location
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        var marker; // Variable for marker
+        var submitBtn = document.getElementById("submit-btn");
+
+        // Fix: Force Leaflet to correctly display the map when it's inside a collapsed div
+        document.querySelector("[data-bs-target='#mapContainer']").addEventListener('click', function() {
+            setTimeout(() => {
+                map.invalidateSize();
+            }, 500);
+        });
+
+        // Function to place marker on map
+        function updateMarker(lat, lng, label = "Selected Location") {
+            if (marker) {
+                map.removeLayer(marker);
+            }
+            marker = L.marker([lat, lng]).addTo(map).bindPopup(label).openPopup();
+            document.getElementById('latitude').value = lat;
+            document.getElementById('longitude').value = lng;
+            submitBtn.disabled = false;  // Enable submit button
+        }
+
+        // Search location from text input
+        document.getElementById('search-btn').addEventListener('click', function() {
+            var location = document.getElementById('location').value;
+            if (location.trim() === "") {
+                alert("Please enter a location.");
+                return;
+            }
+
+            fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(location)}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.length > 0) {
+                        var lat = parseFloat(data[0].lat);
+                        var lng = parseFloat(data[0].lon);
+                        map.setView([lat, lng], 13);
+                        updateMarker(lat, lng, `Searched: ${location}`);
+                    } else {
+                        alert("Location not found. Try again.");
+                    }
+                })
+                .catch(error => console.log("Error:", error));
+        });
+
+        // Allow manual map click to select location
+        map.on('click', function(event) {
+            var lat = event.latlng.lat;
+            var lng = event.latlng.lng;
+            updateMarker(lat, lng, "Manually Selected Location");
+        });
+
+        // Get current location
+        document.getElementById('current-location-btn').addEventListener('click', function() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(function(position) {
+                    var lat = position.coords.latitude;
+                    var lng = position.coords.longitude;
+                    map.setView([lat, lng], 15);
+                    updateMarker(lat, lng, "📍 Current Location");
+                }, function() {
+                    alert("Could not access your location.");
+                });
+            } else {
+                alert("Geolocation is not supported by your browser.");
+            }
+        });
+    });
+</script>
+{% endblock %}

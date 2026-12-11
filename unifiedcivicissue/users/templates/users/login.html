@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - UrbanFix{% endblock %}
+
+{% block content %}
+<div class="container d-flex justify-content-center align-items-center min-vh-100">
+    <div class="card shadow-lg p-4 login-card">
+        <div class="text-center">
+            <h2 class="fw-bold" style="color: #5C33F6;">🔑 Login to UrbanFix</h2>
+            <p class="text-muted">Access your account to report and track issues.</p>
+        </div>
+
+        <!-- Display Errors -->
+        {% if form.errors %}
+            <div class="alert alert-danger text-center fade-in">
+                ⚠️ Invalid username or password. Please try again.
+            </div>
+        {% endif %}
+
+        <form method="POST" action="{% url 'users:login' %}" class="needs-validation" novalidate>
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label for="id_username" class="form-label"><i class="fas fa-user"></i> Username</label>
+                <input type="text" id="id_username" name="username" class="form-control" placeholder="Enter your username" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="id_password" class="form-label"><i class="fas fa-lock"></i> Password</label>
+                <input type="password" id="id_password" name="password" class="form-control" placeholder="Enter your password" required>
+            </div>
+
+            <button type="submit" class="btn login-btn w-100">🚀 Login</button>
+        </form>
+
+        <p class="mt-3 text-center">
+            Don't have an account? 
+            <a href="{% url 'users:register' %}" class="text-primary fw-bold">Register Here</a>
+        </p>
+    </div>
+</div>
+
+<!-- FontAwesome for Icons -->
+<script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+
+<style>
+    /* Background with Smooth Gradient */
+    body {
+        background: linear-gradient(135deg, #5C33F6, #FF4D6D);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        animation: fadeIn 1s ease-in-out;
+    }
+
+    /* Login Card */
+    .login-card {
+        width: 100%;
+        max-width: 400px;
+        border-radius: 15px;
+        background: white;
+        padding: 30px;
+        text-align: center;
+        transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+    }
+
+    .login-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Button Styling */
+    .login-btn {
+        background: #ff4d6d;
+        border: none;
+        font-size: 18px;
+        padding: 12px;
+        transition: background 0.3s ease-in-out, transform 0.2s;
+        border-radius: 30px;
+        font-weight: bold;
+        color: white;
+    }
+
+    .login-btn:hover {
+        background: #ff1e42;
+        transform: scale(1.05);
+    }
+
+    /* Fade-in Animation */
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid hero-section d-flex align-items-center justify-content-center text-center">
+    <div class="hero-content">
+        <h1 class="display-4 fw-bold fade-in">
+            🌎 Welcome to <span class="gradient-text">UrbanFix</span>
+        </h1>
+        <p class="lead">Join us in making our communities better by reporting local issues.</p>
+
+        {% if user.is_authenticated %}
+            <a href="{% url 'reports:report_issue' %}" class="btn btn-primary btn-lg mt-3 glow-button">🚀 Report an Issue</a>
+        {% else %}
+            <a href="{% url 'users:login' %}" class="btn btn-warning btn-lg mt-3 glow-button">🔐 Login to Report an Issue</a>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    /* Hero Section - Gradient Background Animation */
+    .hero-section {
+        height: 90vh;
+        background: linear-gradient(270deg, #ff7eb3, #5C33F6);
+        background-size: 400% 400%;
+        animation: gradientBG 8s ease infinite;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+
+    /* Glassmorphism Effect */
+    .hero-content {
+        background: rgba(255, 255, 255, 0.15);
+        padding: 40px;
+        border-radius: 15px;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        animation: fadeIn 1.2s ease-in-out;
+    }
+
+    /* Gradient Text Effect */
+    .gradient-text {
+        background: linear-gradient(45deg, #ff7eb3, #5C33F6);
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        color: transparent;
+    }
+
+    /* Button Styling */
+    .btn-lg {
+        font-weight: bold;
+        transition: all 0.3s ease;
+        border-radius: 50px;
+        padding: 12px 25px;
+    }
+
+    /* Glowing Hover Effect on Buttons */
+    .glow-button:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 0 20px rgba(255, 166, 0, 0.8);
+    }
+
+    /* Background Gradient Animation */
+    @keyframes gradientBG {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    /* Fade-in Animation */
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+{% endblock %}

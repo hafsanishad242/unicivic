@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <h2 class="text-center mb-4">📍 Reported Issues</h2>
+
+    <!-- Location Search Box -->
+    <div class="search-box mb-3">
+        <label for="location"><i class="fas fa-map-marker-alt"></i> Search Location</label>
+        <div class="input-group">
+            <input type="text" id="location" class="form-control stylish-input" placeholder="Enter a location">
+            <button type="button" id="find-location" class="btn btn-primary">🔍 Find</button>
+        </div>
+        <small class="text-muted">Click on the map to explore reported issues.</small>
+    </div>
+
+    <!-- Glassmorphism Map Container -->
+    <div class="map-container">
+        <div id="map"></div>
+    </div>
+</div>
+
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<!-- FontAwesome for Icons -->
+<script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+
+<style>
+    /* Glassmorphism Map Container */
+    .map-container {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 15px;
+        border-radius: 15px;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Map */
+    #map {
+        width: 100%;
+        height: 500px;
+        border-radius: 10px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Stylish Input */
+    .stylish-input {
+        border-radius: 25px;
+        padding: 10px 15px;
+        transition: all 0.3s ease-in-out;
+    }
+
+    .stylish-input:focus {
+        box-shadow: 0 0 10px rgba(92, 51, 246, 0.3);
+    }
+
+    /* Button Loading Animation */
+    .btn-primary:disabled {
+        background: #5C33F6;
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    @media (max-width: 768px) {
+        #map {
+            height: 400px;
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // Initialize the map
+        var map = L.map('map').setView([20.5937, 78.9629], 5); // Default location (India)
+
+        // Add OpenStreetMap tiles
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        // Fetch reported issues and place them on the map
+        fetch("{% url 'reports:report_data' %}")
+        .then(response => response.json())
+        .then(data => {
+            data.forEach(report => {
+                var marker = L.marker([report.latitude, report.longitude]).addTo(map);
+                marker.bindPopup(`
+                    <div style="text-align: center;">
+                        <strong>📂 ${report.category}</strong><br>
+                        📝 ${report.description}<br>
+                        <span style="color: ${report.status === 'Resolved' ? 'green' : 'red'};">
+                            📌 Status: ${report.status}
+                        </span>
+                    </div>
+                `);
+            });
+        })
+        .catch(error => console.log("Error fetching reports:", error));
+
+        var searchMarker; // Store search marker
+
+        // Search for a location
+        document.getElementById('find-location').addEventListener('click', function() {
+            var location = document.getElementById('location').value.trim();
+            if (location === "") {
+                alert("⚠️ Please enter a location.");
+                return;
+            }
+
+            // Show loading animation
+            document.getElementById('find-location').innerHTML = "🔄 Searching...";
+            document.getElementById('find-location').disabled = true;
+
+            fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(location)}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.length > 0) {
+                        var lat = parseFloat(data[0].lat);
+                        var lng = parseFloat(data[0].lon);
+
+                        // Move the map to the searched location
+                        map.setView([lat, lng], 13);
+
+                        // Remove previous search marker
+                        if (searchMarker) {
+                            map.removeLayer(searchMarker);
+                        }
+
+                        // Add new marker
+                        searchMarker = L.marker([lat, lng]).addTo(map)
+                            .bindPopup(`<strong>📍 ${location}</strong>`).openPopup();
+                    } else {
+                        alert("⚠️ Location not found. Try again.");
+                    }
+                })
+                .catch(error => console.log("Error searching location:", error))
+                .finally(() => {
+                    document.getElementById('find-location').innerHTML = "🔍 Find";
+                    document.getElementById('find-location').disabled = false;
+                });
+        });
+    });
+</script>
+{% endblock %}
